@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring MGMP Informatika Gorontalo Utara</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #002147;
+            --secondary: #ffcc00;
+            --bg: #f4f7fa;
+            --white: #ffffff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        aside { width: 280px; background: var(--primary); color: white; height: 100vh; position: fixed; padding: 2rem 1.2rem; z-index: 100; }
+        aside h2 { color: var(--secondary); font-size: 1.1rem; text-align: center; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; line-height: 1.4; }
+        
+        .nav-btn { width: 100%; text-align: left; background: none; border: none; color: #cbd5e1; padding: 0.8rem 1rem; border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; transition: 0.3s; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; }
+        .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.1); color: white; font-weight: 600; }
+
+        /* Main Content */
+        main { margin-left: 280px; flex: 1; padding: 2.5rem; width: calc(100% - 280px); }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header-box { background: var(--white); padding: 1.5rem 2rem; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; border-left: 6px solid var(--primary); }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: var(--white); padding: 1.2rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; border-top: 3px solid var(--secondary); }
+        .card h4 { font-size: 0.7rem; color: #64748b; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .card div { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+
+        /* Search Bar */
+        .search-container { margin-bottom: 1.5rem; }
+        .search-input { width: 100%; padding: 12px 20px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.9rem; outline: none; transition: 0.3s; }
+        .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,33,71,0.1); }
+
+        /* Tables */
+        .table-container { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 1rem; text-align: left; font-size: 0.75rem; color: #64748b; border-bottom: 2px solid var(--border); }
+        td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+        tr:hover { background-color: #fcfcfc; }
+        
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
+        .status-lengkap { background: #dcfce7; color: #166534; }
+        .status-proses { background: #fff3cd; color: #856404; }
+        .status-belum { background: #fee2e2; color: #991b1b; }
+
+        .perakit-label { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: bold; margin-left: 5px; }
+
+        .progress-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; width: 100px; display: inline-block; vertical-align: middle; margin-right: 8px; }
+        .progress-fill { height: 100%; background: var(--success); }
+
+        @media print { aside { display: none; } main { margin-left: 0; width: 100%; } .header-box button { display: none; } }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <h2>MGMP INFORMATIKA<br><span style="font-size: 0.8rem; font-weight: normal;">GORONTALO UTARA</span></h2>
+        <nav>
+            <button class="nav-btn active" onclick="showTab('monitoring', event)">📊 Monitoring Sekolah</button>
+            <button class="nav-btn" onclick="showTab('perakit', event)">🛠️ Tim Perakit Soal</button>
+            <button class="nav-btn" onclick="showTab('rekap', event)">📑 Rekapitulasi</button>
+            <button class="nav-btn" onclick="showTab('ranking', event)">🏆 Ranking Rayon</button>
+            <hr style="opacity: 0.1; margin: 1rem 0;">
+            <a href="https://drive.google.com/drive/folders/1Uv8m0i8yf5xRoC_GTLfyPbrGHDHFWB5J" target="_blank" style="text-decoration:none">
+                <button class="nav-btn" style="color: var(--secondary);">📂 Buka Bank Soal (Drive)</button>
+            </a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="header-box">
+            <div>
+                <h1 id="page-title">Monitoring Penyusunan Soal</h1>
+                <p style="color: #64748b; margin-top: 5px;">Tahun Pelajaran 2025/2026</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="https://drive.google.com/drive/folders/1Uv8m0i8yf5xRoC_GTLfyPbrGHDHFWB5J" target="_blank">
+                    <button style="background: #db4437; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 600;">Lihat File G-Drive</button>
+                </a>
+                <button onclick="window.print()" style="background: var(--primary); color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 600;">Cetak PDF</button>
+            </div>
+        </div>
+
+        <div id="monitoring" class="content-section active">
+            <div class="stats-grid">
+                <div class="card"><h4>Total Sekolah</h4><div>46</div></div>
+                <div class="card" style="border-top-color: var(--success);"><h4>Berkas Lengkap</h4><div>18</div></div>
+                <div class="card" style="border-top-color: var(--warning);"><h4>Belum Lengkap</h4><div>1</div></div>
+                <div class="card" style="border-top-color: var(--danger);"><h4>Belum Kirim</h4><div>27</div></div>
+            </div>
+
+            <div class="search-container">
+                <input type="text" id="schoolSearch" class="search-input" placeholder="Ketik nama sekolah atau rayon untuk mencari..." onkeyup="filterTable()">
+            </div>
+
+            <div class="table-container">
+                <table id="mainTable">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Sekolah</th>
+                            <th>Rayon</th>
+                            <th align="center">Kisi</th>
+                            <th align="center">Kartu</th>
+                            <th align="center">Naskah</th>
+                            <th align="center">Kunci</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- DATA DARI FILE MONITORING_MGMP_INFORMATIKA_FINAL.XLSX -->
+                        <tr><td>1</td><td>SMPN 1 Anggrek</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>2</td><td>SMPN 2 Anggrek</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>3</td><td><strong>SMPN 3 Anggrek</strong> <span class="perakit-label">Perakit</span></td><td>Rayon 2</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>4</td><td>SMPN 4 Anggrek</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>5</td><td>SMPN 5 Anggrek</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>6</td><td>SMPN 1 Atinggola</td><td>Rayon 3</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>7</td><td>SMPN 2 Atinggola</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>8</td><td>SMPN 3 Atinggola</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>9</td><td>SMPN 4 Atinggola</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>10</td><td>SMPN 5 Atinggola</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>11</td><td>SMPN 6 Atinggola</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>12</td><td>SMPN 1 Biau</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>13</td><td>SMPN 2 Biau</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>14</td><td>SMPN 1 Gentuma Raya</td><td>Rayon 3</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>15</td><td>SMPN 3 Gentuma Raya</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>16</td><td>SMPN 2 Gentuma Raya</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>17</td><td>SMPN 4 Gentuma Raya</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>18</td><td>SMPN 1 Kwandang</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>19</td><td>SMPN 2 Kwandang</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>20</td><td>SMPN 3 Kwandang</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>21</td><td>SMPN 4 Kwandang</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-proses">Belum Lengkap</span></td></tr>
+                        <tr><td>22</td><td>SMPN 5 Kwandang</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>23</td><td>SMPN Miftahul-Huda Kwandang</td><td>Rayon 2</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>24</td><td>SMPN Muhammadiyah Kwandang</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>25</td><td>SMPN 1 Monano</td><td>Rayon 2</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>26</td><td>SMPN 2 Monano</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>27</td><td>SMPN 3 Monano</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>28</td><td>SMPN 4 Monano</td><td>Rayon 2</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>29</td><td>SMPN 1 Ponelo Kepulauan</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>30</td><td>SMPN 2 Ponelo Kepulauan</td><td>Rayon 2</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>31</td><td><strong>SMPN 1 Sumalata</strong> <span class="perakit-label">Perakit</span></td><td>Rayon 1</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>32</td><td>SMPN 2 Sumalata</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>33</td><td>SMPN 3 Sumalata</td><td>Rayon 1</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>34</td><td>SMPN 4 Sumalata</td><td>Rayon 1</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>35</td><td>SMPN 1 Sumalata Timur</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>36</td><td>SMPN 2 Sumalata Timur</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>37</td><td>SMPN 3 Sumalata Timur</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>38</td><td><strong>SMPN 1 Tolinggula</strong> <span class="perakit-label">Perakit</span></td><td>Rayon 1</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>39</td><td>SMPN 2 Tolinggula</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>40</td><td>SMPN 3 Tolinggula</td><td>Rayon 1</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>41</td><td>SMPN 4 Tolinggula</td><td>Rayon 1</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>42</td><td>SMPN 5 Tolinggula</td><td>Rayon 1</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>43</td><td>SMPN 6 Tolinggula</td><td>Rayon 1</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>44</td><td>SMPN 1 Tomilito</td><td>Rayon 3</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td align="center">✔</td><td><span class="badge status-lengkap">Lengkap</span></td></tr>
+                        <tr><td>45</td><td>SMPN 3 Tomilito</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                        <tr><td>46</td><td>SMPN 2 Tomilito</td><td>Rayon 3</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td align="center">-</td><td><span class="badge status-belum">Belum Kirim</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="perakit" class="content-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Sekolah (Tim Perakit Utama)</th>
+                            <th>Rayon</th>
+                            <th>Dokumen Masuk</th>
+                            <th>Status Kerja</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>SMPN 3 Anggrek</td><td>Rayon 2</td><td>4/4 Berkas</td><td><span class="badge status-lengkap">Sudah Selesai</span></td></tr>
+                        <tr><td>SMPN 1 Sumalata</td><td>Rayon 1</td><td>4/4 Berkas</td><td><span class="badge status-lengkap">Sudah Selesai</span></td></tr>
+                        <tr><td>SMPN 1 Tolinggula</td><td>Rayon 1</td><td>4/4 Berkas</td><td><span class="badge status-lengkap">Sudah Selesai</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="rekap" class="content-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rayon Wilayah</th>
+                            <th>Sekolah Lengkap</th>
+                            <th>Sekolah Belum Lengkap</th>
+                            <th>Sekolah Belum Kirim</th>
+                            <th>Persentase Kelengkapan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Rayon 1</td><td>9</td><td>0</td><td>6</td><td><div class="progress-bar"><div class="progress-fill" style="width: 60%;"></div></div> 60%</td></tr>
+                        <tr><td>Rayon 2</td><td>6</td><td>1</td><td>10</td><td><div class="progress-bar"><div class="progress-fill" style="width: 35%;"></div></div> 35%</td></tr>
+                        <tr><td>Rayon 3</td><td>3</td><td>0</td><td>11</td><td><div class="progress-bar"><div class="progress-fill" style="width: 21%;"></div></div> 21%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="ranking" class="content-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Peringkat</th>
+                            <th>Nama Rayon</th>
+                            <th>Total Partisipasi</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Rayon 1</td><td>60%</td><td><span class="badge status-lengkap">Sangat Baik</span></td></tr>
+                        <tr><td>2</td><td>Rayon 2</td><td>35%</td><td><span class="badge status-proses">Cukup</span></td></tr>
+                        <tr><td>3</td><td>Rayon 3</td><td>21%</td><td><span class="badge status-belum">Perlu Koordinasi</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function showTab(tabId, event) {
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            const titles = {
+                'monitoring': 'Monitoring Penyusunan Soal',
+                'perakit': 'Daftar Tim Perakit Utama',
+                'rekap': 'Rekapitulasi Berkas Per Rayon',
+                'ranking': 'Peringkat Kinerja Rayon'
+            };
+            document.getElementById('page-title').innerText = titles[tabId];
+        }
+
+        function filterTable() {
+            var input = document.getElementById("schoolSearch");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("mainTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                tr[i].style.display = "none";
+                var td = tr[i].getElementsByTagName("td");
+                for (var j = 0; j < td.length; j++) {
+                    if (td[j]) {
+                        if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                            tr[i].style.display = "";
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
